@@ -195,7 +195,7 @@ struct SetupWizardSheet: View {
                 Section("Printer profiles unavailable") {
                     Text(store.summary)
                         .font(.callout)
-                    Text("The bundled vendor profile packs could not be loaded. You can retry without changing your saved presets.")
+                    Text("The official vendor profiles could not be loaded. You can retry without changing your saved presets.")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                     Button {
