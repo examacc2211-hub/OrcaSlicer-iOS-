@@ -541,7 +541,7 @@
 			outputPaths = ();
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\\nSOURCE_PROFILES=\\\"$SRCROOT/../resources/profiles\\\"\\nDEST_PROFILES=\\\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Resources/Profiles\\\"\\nif [ ! -d \\\"$SOURCE_PROFILES\\\" ]; then echo \\\"[OrcaProfiles] Official profile source folder is missing: $SOURCE_PROFILES\\\" >&2; exit 1; fi\\nmkdir -p \\\"$DEST_PROFILES\\\"\\ncp -R \\\"$SOURCE_PROFILES/.\\\" \\\"$DEST_PROFILES/\\\"\\necho \\\"[OrcaProfiles] Bundled official profiles from the repository root.\\\"";
+			shellScript = "set -euo pipefail; SOURCE_PROFILES=\"$SRCROOT/../resources/profiles\"; DEST_PROFILES=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Resources/Profiles\"; if [ ! -d \"$SOURCE_PROFILES\" ]; then echo \"[OrcaProfiles] Official profile source folder is missing: $SOURCE_PROFILES\" >&2; exit 1; fi; mkdir -p \"$DEST_PROFILES\"; cp -R \"$SOURCE_PROFILES/.\" \"$DEST_PROFILES/\"; echo \"[OrcaProfiles] Bundled official profiles from the repository root.\"";
 		};
 /* End PBXShellScriptBuildPhase section */
 

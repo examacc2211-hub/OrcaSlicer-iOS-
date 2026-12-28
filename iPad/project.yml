@@ -74,6 +74,9 @@ targets:
           - option_tooltips.json
           - OrcaCore/libvgcode/**
       - path: ../src/libvgcode
+        excludes:
+          - src/OpenGLUtils.cpp
+          - glad/src/gles2.c
       - path: orcafresh/Assets.xcassets
         buildPhase: resources
       - path: orcafresh/Resources
