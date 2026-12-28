@@ -1,0 +1,53 @@
+# OrcaSlicer iPad — Developer Handoff
+
+## Project purpose
+Port the official OrcaSlicer application experience to iPadOS while retaining the upstream slicing and G-code processing implementation wherever the platform permits. This directory contains the iPad application project; the parent repository retains the official OrcaSlicer source tree.
+
+## Source of truth
+- Official upstream: https://github.com/OrcaSlicer/OrcaSlicer
+- Reference revision: `b493101022c59e4da5475ebd839f932ca2e2c90f`
+- Xcode project: `orcagit.xcodeproj`
+- XcodeGen specification: `project.yml`
+- Application sources and resources: `orcafresh/`
+- Native core build support: `OrcaCoreBuild/`
+
+Use the existing project and application. Do not create a second app, detached prototype, replacement slicer engine, or remote rendering service.
+
+## Current implementation notes
+- The application target is configured for iPadOS 16.0 and iPad device family.
+- The Preview bridge currently uses Objective-C++ and the upstream `libvgcode::Viewer` / Orca core interfaces.
+- The current viewport adapter uses OpenGL ES. Treat this as an implementation detail that still requires platform/rendering review; do not describe it as a Metal port.
+- The build script fetches the pinned upstream OrcaSlicer revision and builds the native core for the selected Apple platform.
+- The build has not been independently verified by this handoff. Run a fresh Xcode build and device/simulator validation before claiming success.
+
+## Non-negotiable engineering constraints
+1. Preserve the official OrcaSlicer algorithms, G-code processing, rendering semantics, controls, and workflows.
+2. Platform adapters may replace desktop windowing, input, and graphics-context plumbing only where iPadOS requires it. They must preserve upstream behaviour.
+3. Do not substitute a Swift parser or custom renderer for the official C++ processing/rendering path.
+4. Keep Preview work isolated from Prepare unless a required shared interface is involved.
+5. Do not claim feature parity until the corresponding upstream behaviour has been integrated and tested.
+6. Make focused changes, explain non-obvious compatibility decisions in code comments, and record validation evidence.
+7. Never commit credentials, access tokens, private keys, personal contact details, machine-specific paths, user-specific Xcode state, or local build products.
+8. Do not add CI workflows or trigger hosted build actions as part of routine development. Validate locally unless the repository maintainer explicitly chooses otherwise.
+9. Never include private handoff notes, archives, screenshots, logs, or exports unless they have been reviewed and explicitly approved for publication.
+
+## Privacy and repository hygiene
+- Keep `xcuserdata/`, `.DS_Store`, *.xcuserstate, local build folders, signing assets, and temporary archives out of version control.
+- Use neutral, project-scoped bundle identifiers and portable relative paths.
+- Review source, project settings, scripts, assets metadata, and documentation for personal identifiers and secrets before publishing.
+- Public repository contents are visible to anyone. Removing a file in a later commit does not erase it from prior public Git history; sensitive material requires history remediation and credential rotation where applicable.
+
+## Validation checklist
+- Confirm the Xcode project opens without regenerating or losing references.
+- Build the iPad Simulator target without code signing.
+- Build for a connected iPad when the required signing setup is available.
+- Exercise G-code loading, camera controls, layer range, view modes, legend visibility, and display settings.
+- Compare Preview output and behaviour against the pinned desktop OrcaSlicer revision.
+- Record exact build/test results and remaining failures here. Do not infer success from source-level inspection alone.
+
+## Work log
+### Public migration baseline
+- Replaced private-personal handoff history with this public technical handoff.
+- Excluded personal Xcode state, Finder metadata, and temporary ZIP archives from the public migration.
+- Replaced the project bundle identifier with `com.orcaslicer.ipad`.
+- Validation is limited to source/configuration inspection. A clean Xcode build has not yet been run.

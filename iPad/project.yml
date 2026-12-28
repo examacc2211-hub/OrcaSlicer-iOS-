@@ -1,0 +1,140 @@
+name: orcagit
+options:
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "16.0"
+  groupSortPosition: top
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  base:
+    CLANG_CXX_LANGUAGE_STANDARD: gnu++20
+    GCC_C_LANGUAGE_STANDARD: gnu17
+    CLANG_ENABLE_MODULES: YES
+    CLANG_ENABLE_OBJC_ARC: YES
+    CLANG_ENABLE_OBJC_WEAK: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    GCC_PREPROCESSOR_DEFINITIONS:
+      - "$(inherited)"
+      - ENABLE_OPENGL_ES=1
+      - ORCA_IOS_OPENGL_ES=1
+      - SLIC3R_OPENGL_ES=1
+      - USE_TBB=1
+      - CGAL_LINKED_WITH_TBB=1
+      - TBB_USE_CAPTURED_EXCEPTION=0
+      - BOOST_ASIO_DISABLE_KQUEUE=1
+    HEADER_SEARCH_PATHS:
+      - "$(inherited)"
+      - "$(SRCROOT)/orcafresh/OrcaCore/libvgcode/include"
+      - "$(SRCROOT)/orcafresh/OrcaCore/libvgcode/src"
+      - "$(SRCROOT)/orcafresh/OrcaCore/libvgcode/glad/include"
+      - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/src"
+      - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src"
+      - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src/**"
+      - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/deps-build/OrcaSlicer_dep/usr/local/include"
+      - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/deps-build/OrcaSlicer_dep/usr/local/include/eigen3"
+      - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/orca-build/src/libslic3r"
+    LIBRARY_SEARCH_PATHS:
+      - "$(inherited)"
+      - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/output"
+    OTHER_LDFLAGS:
+      - "$(inherited)"
+      - "-lOrcaSlicerCore"
+      - "-liconv"
+    LD_RUNPATH_SEARCH_PATHS:
+      - "$(inherited)"
+      - "@executable_path/Frameworks"
+  configs:
+    Debug:
+      DEBUG_INFORMATION_FORMAT: dwarf
+      GCC_OPTIMIZATION_LEVEL: 0
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG $(inherited)"
+      ENABLE_TESTABILITY: YES
+      ENABLE_NS_ASSERTIONS: YES
+    Release:
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+      GCC_OPTIMIZATION_LEVEL: 3
+      SWIFT_COMPILATION_MODE: wholemodule
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      ENABLE_NS_ASSERTIONS: NO
+
+targets:
+  orcafresh:
+    type: application
+    platform: iOS
+    sources:
+      - path: orcafresh
+        excludes:
+          - Assets.xcassets
+          - Resources
+          - option_tooltips.json
+      - path: orcafresh/Assets.xcassets
+        buildPhase: resources
+      - path: orcafresh/Resources
+        type: folder
+        buildPhase: resources
+      - path: orcafresh/option_tooltips.json
+        buildPhase: resources
+    dependencies:
+      - sdk: OpenGLES.framework
+      - sdk: GLKit.framework
+      - sdk: Foundation.framework
+      - sdk: ModelIO.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: Security.framework
+      - sdk: CoreFoundation.framework
+      - sdk: Accelerate.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreVideo.framework
+      - sdk: QuartzCore.framework
+      - sdk: UIKit.framework
+    preBuildScripts:
+      - name: Build official Orca C++ core
+        script: /bin/bash "$SRCROOT/OrcaCoreBuild/build-ios-core.sh"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: "1"
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: OrcaSlicer
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleDefault
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        MARKETING_VERSION: "1.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.orcaslicer.ipad
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_EMIT_LOC_STRINGS: YES
+        SWIFT_OBJC_BRIDGING_HEADER: "$(SRCROOT)/orcafresh/OrcaPreview-Bridging-Header.h"
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "2"
+        ARCHS: arm64
+        ONLY_ACTIVE_ARCH: YES
+
+schemes:
+  orcafresh:
+    build:
+      targets:
+        orcafresh: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

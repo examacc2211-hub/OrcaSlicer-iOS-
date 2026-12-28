@@ -1,0 +1,30 @@
+# Apple / Xcode user and machine state
+.DS_Store
+**/.DS_Store
+**/xcuserdata/
+**/*.xcuserstate
+*.xccheckout
+*.moved-aside
+DerivedData/
+build/
+.build/
+*.xcarchive
+*.ipa
+*.dSYM
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.cer
+*.key
+*.pem
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+*credentials*
+*secrets*
+# Temporary exports and archives
+*.zip
+*.tar
+*.tar.gz
+*.7z
