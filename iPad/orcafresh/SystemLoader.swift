@@ -47,7 +47,7 @@ enum SystemLoader {
 
     static func load() -> SystemData {
         var out = SystemData()
-        if let u = ProfileLocation.find(["Resources/option_defaults.json", "option_defaults.json"]),
+        if let u = ProfileLocation.find(["Resources/Profiles/option_defaults.json", "Resources/option_defaults.json", "option_defaults.json"]),
            let d = try? Data(contentsOf: u),
            let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
             for (k, v) in o { if let cv = ConfigValue(json: v) { out.defaults[k] = cv } }
