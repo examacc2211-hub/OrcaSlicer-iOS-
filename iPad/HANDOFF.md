@@ -16,7 +16,7 @@ This is the existing iPadOS application project inside the public OrcaSlicer for
 - The root OrcaSlicer tree is the sole source of official slicer code, `libvgcode`, and printer/profile JSON/SVG assets.
 - The iPad project references the root `src/libvgcode/` source directly and bundles the root `resources/profiles/` tree at build time.
 - The iPad project does **not** keep a second copy of official `libvgcode` sources or vendor `.pack` profile archives.
-- `ProfileCatalog.swift` reads each official vendor index (`<vendor>.json`) and its referenced preset/model JSON files directly from the bundled profile tree. It does not require or reconstruct `.pack` files.
+- `ProfilePack.swift` (retained as the existing Xcode file reference; it now contains only catalog/index helpers) reads each official vendor index (`<vendor>.json`) and its referenced preset/model JSON files directly from the bundled profile tree. It does not require or reconstruct `.pack` files.
 - User-created and imported presets are stored separately in the app's Application Support directory; they are not copies of the bundled system profiles.
 - Keep new files scoped to iPad-specific UI, platform adapters, build support, or data not already supplied by the root OrcaSlicer tree. Before adding any upstream asset, check whether the parent tree already supplies it.
 
