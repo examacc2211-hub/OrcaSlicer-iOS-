@@ -55,3 +55,11 @@ Use the existing project and application. Do not create a second app, detached p
 - Exact-content comparison against the pinned upstream tree removed all duplicate profile and libvgcode copies from the iPad folder. The Xcode project now references the official root sources and bundles profiles from the root at build time.
 - The vendor pack inventory was compared with the private source branch: all 73 packs are represented, with the two largest reconstructed and SHA-1 checked by the post-build phase.
 - Validation is limited to repository-tree and source/configuration inspection. A clean Xcode build has not yet been run.
+
+## Migration deduplication and profile packaging — 2026-12-28
+- The iPad project now references the parent repository's official `src/libvgcode/` and `resources/profiles/` directories instead of keeping duplicate copies under `iPad/`.
+- The iPad subtree was compared against the pinned upstream Git tree by blob SHA. There are no exact-content duplicates remaining under `iPad/`.
+- The app build copies the official profile JSON/SVG tree into the app bundle after the normal resource-copy phase.
+- All 73 vendor profile packs from the selected private iPad project are represented: 71 are stored as original `.pack` files; the two largest (`BBL.pack` and `Creality.pack`) are stored as numbered chunks under `OrcaCoreBuild/profile-pack-chunks/`. The post-build phase concatenates each set and checks the reconstructed Git blob SHA before continuing.
+- Every one of the 73 pack names has a matching official vendor index JSON in the parent repository's `resources/profiles/` tree.
+- Repository-tree, blob-SHA, source-reference, and targeted privacy-pattern checks passed. A clean Xcode build and on-device test have not yet been run; do not claim build/runtime validation until those are completed.
