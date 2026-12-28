@@ -7,7 +7,7 @@ Pinned source revision: `b493101022c59e4da5475ebd839f932ca2e2c90f`.
 
 - The iOS build harness fetches the pinned official Orca source, builds its dependency bundle and the original `libslic3r` target for arm64 iOS device or Apple-Silicon Simulator, then creates `libOrcaSlicerCore.a` for the existing Xcode app target.
 - G-code import is routed through the original `Slic3r::GCodeProcessor` and the source-derived adapter that converts its result into the original `libvgcode::GCodeInputData`.
-- The app vendors the original `libvgcode` renderer source. The Objective-C++ view is a platform host for that viewer; SwiftUI does not parse G-code or draw toolpaths.
+- The app vendors the original `libvgcode` renderer source. Official printer profiles are read directly from the parent repository's `resources/profiles/` tree; no duplicate `.pack` profile archives are stored in the iPad project. The Objective-C++ view is a platform host for that viewer; SwiftUI does not parse G-code or draw toolpaths.
 - The former Swift G-code parser and SceneKit toolpath geometry have been removed from the Preview path. SceneKit remains in Prepare.
 - The iPad camera uses the original Orca `Camera` math and view/projection calculations, with only wxWidgets settings, GUI debug panels and GLVolume collection hooks removed.
 - The active printer's raw `printable_area` polygon is passed to the Preview renderer and triangulated with Orca's original `Polygon::new_scale` and `triangulate_expolygon_2f`; the flat bed surface uses the original `Bed3D::render_default` ground height and color tone.
