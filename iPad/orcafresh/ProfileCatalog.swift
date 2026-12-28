@@ -1,9 +1,7 @@
 import Foundation
 import Combine
-// Reads a vendor pack: the official JSON files of one vendor, byte-for-byte, in one container.
-// Layout: 10 ASCII digits (header length), JSON header {"files":[[path,offset,length],...]}, data.
-// VendorIndex and ProfileLocation read the official JSON profile tree directly.
-// No generated .pack copy is needed inside the iPad project.
+// Reads vendor indexes and locates the official JSON profile tree in the app bundle.
+// Preset contents remain in the upstream vendor folders; this file does not unpack or copy them.
 
 struct VendorEntry {
     let name: String
