@@ -19,7 +19,7 @@ Pinned source revision: `b493101022c59e4da5475ebd839f932ca2e2c90f`.
 - The first dependency build can be lengthy and downloads/builds the pinned upstream dependencies. Subsequent builds are incremental.
 - Build outputs and downloads are stored under Xcode `PROJECT_TEMP_DIR`. Configure Xcode DerivedData on the external SSD to keep these artifacts off the internal drive.
 - Only arm64 device and Apple-Silicon Simulator builds are currently configured. The Xcode target explicitly uses `ARCHS=arm64` so the pre-build script never receives a multi-architecture `undefined_arch` selection.
-- The deployment target is iOS 18.0 so the app can be built with Xcode 26's available iOS SDK and run on newer iPadOS versions.
+- The XcodeGen project and native-core build fallback target iOS 16.0. Xcode-provided `IPHONEOS_DEPLOYMENT_TARGET` remains authoritative; validate the selected SDK and deployment compatibility with a clean Xcode build.
 
 ## Platform boundary and remaining work
 
