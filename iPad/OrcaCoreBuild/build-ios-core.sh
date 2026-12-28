@@ -37,7 +37,8 @@ if [[ "$ARCH" != "arm64" ]]; then
     exit 1
 fi
 
-DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-27.0}"
+# Keep the native core minimum aligned with the Xcode app target (iOS 16.0).
+DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-16.0}"
 BUILD_BASE="${PROJECT_TEMP_DIR:-${DERIVED_FILE_DIR:-$ROOT_DIR/.build}}/OrcaCore/${PLATFORM}"
 SOURCE_DIR="$BUILD_BASE/source"
 DEPS_BUILD="$BUILD_BASE/deps-build"
