@@ -2,34 +2,8 @@ import Foundation
 import Combine
 // Reads a vendor pack: the official JSON files of one vendor, byte-for-byte, in one container.
 // Layout: 10 ASCII digits (header length), JSON header {"files":[[path,offset,length],...]}, data.
-struct ProfilePack {
-    private let data: Data
-    private let base: Int
-    private let index: [String: (Int, Int)]
-
-    init?(url: URL) {
-        guard let d = try? Data(contentsOf: url, options: .mappedIfSafe), d.count > 10,
-              let hlen = Int(String(decoding: d.subdata(in: 0..<10), as: UTF8.self)),
-              hlen >= 0, d.count >= 10 + hlen,
-              let obj = try? JSONSerialization.jsonObject(with: d.subdata(in: 10..<(10 + hlen))) as? [String: Any],
-              let files = obj["files"] as? [[Any]] else { return nil }
-        var idx: [String: (Int, Int)] = [:]
-        for f in files where f.count == 3 {
-            if let p = f[0] as? String, let o = f[1] as? Int, let l = f[2] as? Int { idx[p] = (o, l) }
-        }
-        self.data = d
-        self.base = 10 + hlen
-        self.index = idx
-    }
-
-    func bytes(_ path: String) -> Data? {
-        guard let e = index[path],
-              e.0 >= 0, e.1 >= 0,
-              e.0 <= data.count - base,
-              e.1 <= data.count - base - e.0 else { return nil }
-        return data.subdata(in: (base + e.0)..<(base + e.0 + e.1))
-    }
-}
+// VendorIndex and ProfileLocation read the official JSON profile tree directly.
+// No generated .pack copy is needed inside the iPad project.
 
 struct VendorEntry {
     let name: String
@@ -96,29 +70,23 @@ enum ProfileLocation {
             if let resourceURL = bundle.resourceURL { bases.append(resourceURL) }
             bases.append(bundle.bundleURL)
         }
-
-        // Folder-synchronized Xcode resources can land either under Resources/Profiles,
-        // directly under Profiles, or in a nested resource bundle depending on target setup.
-        // Check only likely parent directories and their immediate entries; do not recursively
-        // walk the large profile asset collection.
-        let relatives = [
-            "Resources/Profiles",
-            "Profiles",
-            "Resources",
-            "orcafresh/Resources/Profiles",
-            "orcafresh/Profiles",
-            "Resources/orcafresh/Resources/Profiles",
-            "Contents/Resources/Profiles",
-            "Contents/Resources/orcafresh/Resources/Profiles"
-        ]
+        let relatives = ["Resources/Profiles", "Profiles", "Resources/profiles", "profiles",
+                         "orcafresh/Resources/Profiles", "Contents/Resources/Profiles"]
         for base in bases {
             for relative in relatives {
                 let candidate = base.appendingPathComponent(relative, isDirectory: true)
                 var isDirectory: ObjCBool = false
-                guard fm.fileExists(atPath: candidate.path, isDirectory: &isDirectory), isDirectory.boolValue,
-                      let entries = try? fm.contentsOfDirectory(at: candidate, includingPropertiesForKeys: nil),
-                      entries.contains(where: { $0.pathExtension == "pack" }) else { continue }
-                return candidate
+                guard fm.fileExists(atPath: candidate.path, isDirectory: &isDirectory),
+                      isDirectory.boolValue,
+                      let entries = try? fm.contentsOfDirectory(at: candidate, includingPropertiesForKeys: nil) else { continue }
+                let hasVendor = entries.contains { file in
+                    guard file.pathExtension == "json" else { return false }
+                    let vendor = file.deletingPathExtension().lastPathComponent
+                    var vendorIsDirectory: ObjCBool = false
+                    return fm.fileExists(atPath: candidate.appendingPathComponent(vendor, isDirectory: true).path,
+                                         isDirectory: &vendorIsDirectory) && vendorIsDirectory.boolValue
+                }
+                if hasVendor { return candidate }
             }
         }
         return nil
