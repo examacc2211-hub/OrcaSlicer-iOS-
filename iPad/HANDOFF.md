@@ -21,6 +21,7 @@ Use the existing project and application. Do not create a second app, detached p
 - The build script fetches the pinned upstream OrcaSlicer revision and builds the native core for the selected Apple platform.
 - The app bundles the official profile JSON/SVG assets from the parent repository at build time. The iPad folder retains 73 app-ready vendor `.pack` bundles; two large bundles are stored as numbered chunks and reconstructed during the post-build phase. The reconstruction is checked against the original Git blob SHA before the build can continue.
 - The build has not been independently verified by this handoff. Run a fresh Xcode build and device/simulator validation before claiming success.
+- The native-core build script fallback deployment target is 16.0, matching the Xcode app target; Xcode's `IPHONEOS_DEPLOYMENT_TARGET` remains authoritative when supplied.
 
 ## Non-negotiable engineering constraints
 1. Preserve the official OrcaSlicer algorithms, G-code processing, rendering semantics, controls, and workflows.
@@ -63,3 +64,12 @@ Use the existing project and application. Do not create a second app, detached p
 - All 73 vendor profile packs from the selected private iPad project are represented: 71 are stored as original `.pack` files; the two largest (`BBL.pack` and `Creality.pack`) are stored as numbered chunks under `OrcaCoreBuild/profile-pack-chunks/`. The post-build phase concatenates each set and checks the reconstructed Git blob SHA before continuing.
 - Every one of the 73 pack names has a matching official vendor index JSON in the parent repository's `resources/profiles/` tree.
 - Repository-tree, blob-SHA, source-reference, and targeted privacy-pattern checks passed. A clean Xcode build and on-device test have not yet been run; do not claim build/runtime validation until those are completed.
+
+
+## Final migration audit — 2026-12-28
+- Rechecked the public repository default branch and current commit. The repository currently exposes only the `main` branch; no separate `stage7` branch is present in this public repository.
+- Rechecked the iPad project configuration and native-core build script. Corrected the script's fallback iOS deployment target from 27.0 to 16.0 so it matches the app target. Xcode-provided deployment settings continue to take precedence.
+- Rechecked the published Xcode project settings, bridging header, profile-pack chunk directory, and privacy-oriented ignore rules. No machine-specific absolute paths or signing credentials were identified in the inspected project configuration and build script.
+- The profile-pack chunk inventory is present in the public tree. The build phase contains Git-blob SHA-1 checks for the reconstructed BBL and Creality packs; actual reconstruction has not been executed in this environment.
+- GitHub's repository API does not provide a supported operation to purge unreachable historical Git objects or guarantee immediate removal from cached/forked copies. If sensitive material was ever pushed, the repository owner must request cached-view and unreachable-object cleanup from GitHub Support and rotate any exposed credentials. This audit cannot certify that historical objects are gone.
+- A clean Xcode build, simulator launch, physical-iPad run, and end-to-end profile-pack reconstruction have not been run in this environment. Do not mark the migration fully validated until those checks pass.
