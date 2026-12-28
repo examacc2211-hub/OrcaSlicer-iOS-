@@ -111,6 +111,21 @@ targets:
           mkdir -p "$DEST_PROFILES"
           cp -R "$SOURCE_PROFILES/." "$DEST_PROFILES/"
           echo "[OrcaProfiles] Bundled official profiles from the repository root."
+          CHUNK_DIR="$SRCROOT/OrcaCoreBuild/profile-pack-chunks"
+          for FIRST_PART in "$CHUNK_DIR"/*.part000; do
+            [ -f "$FIRST_PART" ] || continue
+            PACK_NAME="$(basename "$FIRST_PART" .part000)"
+            OUTPUT="$DEST_PROFILES/$PACK_NAME"
+            : > "$OUTPUT"
+            for PART in "$CHUNK_DIR/$PACK_NAME".part*; do [ -f "$PART" ] || continue; cat "$PART" >> "$OUTPUT"; done
+            case "$PACK_NAME" in
+              BBL.pack) EXPECTED="ede11c48b186818f3d2b7e9e58eb1e28faa0b13c" ;;
+              Creality.pack) EXPECTED="70be764fbe2ce73dfd7e4404905b4c0e89a52770" ;;
+              *) echo "[OrcaProfiles] Unexpected chunked profile pack: $PACK_NAME" >&2; exit 1 ;;
+            esac
+            ACTUAL="$(git -C "$SRCROOT/.." hash-object "$OUTPUT")"
+            if [ "$ACTUAL" != "$EXPECTED" ]; then echo "[OrcaProfiles] Reassembled pack integrity check failed: $PACK_NAME" >&2; exit 1; fi
+          done
         basedOnDependencyAnalysis: false
     settings:
       base:

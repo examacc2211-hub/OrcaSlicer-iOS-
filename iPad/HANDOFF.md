@@ -9,6 +9,7 @@ Port the official OrcaSlicer application experience to iPadOS while retaining th
 - Xcode project: `orcagit.xcodeproj`
 - XcodeGen specification: `project.yml`
 - Application sources and resources: `orcafresh/`
+- Shared official sources: parent-repository `src/libvgcode/` and `resources/profiles/`; do not create local duplicate copies under `iPad/`.
 - Native core build support: `OrcaCoreBuild/`
 
 Use the existing project and application. Do not create a second app, detached prototype, replacement slicer engine, or remote rendering service.
@@ -18,6 +19,7 @@ Use the existing project and application. Do not create a second app, detached p
 - The Preview bridge currently uses Objective-C++ and the upstream `libvgcode::Viewer` / Orca core interfaces.
 - The current viewport adapter uses OpenGL ES. Treat this as an implementation detail that still requires platform/rendering review; do not describe it as a Metal port.
 - The build script fetches the pinned upstream OrcaSlicer revision and builds the native core for the selected Apple platform.
+- The app bundles the official profile JSON/SVG assets from the parent repository at build time. The iPad folder retains 73 app-ready vendor `.pack` bundles; two large bundles are stored as numbered chunks and reconstructed during the post-build phase. The reconstruction is checked against the original Git blob SHA before the build can continue.
 - The build has not been independently verified by this handoff. Run a fresh Xcode build and device/simulator validation before claiming success.
 
 ## Non-negotiable engineering constraints
@@ -50,4 +52,6 @@ Use the existing project and application. Do not create a second app, detached p
 - Replaced private-personal handoff history with this public technical handoff.
 - Excluded personal Xcode state, Finder metadata, and temporary ZIP archives from the public migration.
 - Replaced the project bundle identifier with `com.orcaslicer.ipad`.
-- Validation is limited to source/configuration inspection. A clean Xcode build has not yet been run.
+- Exact-content comparison against the pinned upstream tree removed all duplicate profile and libvgcode copies from the iPad folder. The Xcode project now references the official root sources and bundles profiles from the root at build time.
+- The vendor pack inventory was compared with the private source branch: all 73 packs are represented, with the two largest reconstructed and SHA-1 checked by the post-build phase.
+- Validation is limited to repository-tree and source/configuration inspection. A clean Xcode build has not yet been run.
