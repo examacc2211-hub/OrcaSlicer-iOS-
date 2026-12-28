@@ -73,3 +73,17 @@ Use the existing project and application. Do not create a second app, detached p
 - The profile-pack chunk inventory is present in the public tree. The build phase contains Git-blob SHA-1 checks for the reconstructed BBL and Creality packs; actual reconstruction has not been executed in this environment.
 - GitHub's repository API does not provide a supported operation to purge unreachable historical Git objects or guarantee immediate removal from cached/forked copies. If sensitive material was ever pushed, the repository owner must request cached-view and unreachable-object cleanup from GitHub Support and rotate any exposed credentials. This audit cannot certify that historical objects are gone.
 - A clean Xcode build, simulator launch, physical-iPad run, and end-to-end profile-pack reconstruction have not been run in this environment. Do not mark the migration fully validated until those checks pass.
+
+## Independent repository-tree audit — 2026-12-28
+
+**Migration certification: NOT PASSED.** This audit found a remaining conflict with the no-duplicate-files requirement.
+
+- The public `main` tree contains 23,969 files in total: 23,822 outside `iPad/` and 147 inside `iPad/`.
+- No iPad file has a byte-identical Git blob to a file outside `iPad/`. This proves only that there are no exact blob duplicates; it does not prove that the same data is not stored in a different format.
+- The iPad folder contains 71 vendor `.pack` files and 11 chunks representing two additional packs. The Xcode post-build script also copies the official `resources/profiles/` JSON/SVG tree from the repository root into the app bundle. The packs are read by `ProfilePack.swift`; therefore the current app bundle includes both the source profile tree and a second packed representation of vendor profile data. This is a logical/data duplication, even though the files are not byte-identical. It does not meet a strict no-duplicate-profile-data requirement.
+- Do not delete the packs until the app's profile loading path is migrated and tested against the root JSON/SVG assets. Removing them now would break the current `ProfilePack` loading path.
+- A targeted GitHub code search of the default branch found no matches for common user-specific identifiers, local home/volume paths, email addresses, or common private-key/token markers. This is not an exhaustive audit of binary contents, every historical Git object, or unindexed content.
+- The repository has no iPad-specific workflow; the Actions run listing returned no runs. The project still has no clean Xcode build, simulator launch, or physical-device validation recorded.
+- The project generator specifies iOS 16.0. The core build script fallback is now also 16.0. The older `OrcaCoreBuild/README.md` statement claiming iOS 18.0 was inconsistent and must be corrected.
+
+**Closeout rule:** do not mark the migration certified until the packed-profile duplication is removed or explicitly approved as a required generated runtime format, the docs agree, and a clean Xcode Simulator build plus runtime smoke test pass. Historical-object cleanup and local-device validation remain outside this remote repository-tree audit.
