@@ -28,9 +28,9 @@ settings:
       - BOOST_ASIO_DISABLE_KQUEUE=1
     HEADER_SEARCH_PATHS:
       - "$(inherited)"
-      - "$(SRCROOT)/orcafresh/OrcaCore/libvgcode/include"
-      - "$(SRCROOT)/orcafresh/OrcaCore/libvgcode/src"
-      - "$(SRCROOT)/orcafresh/OrcaCore/libvgcode/glad/include"
+      - "$(SRCROOT)/../src/libvgcode/include"
+      - "$(SRCROOT)/../src/libvgcode/src"
+      - "$(SRCROOT)/../src/libvgcode/glad/include"
       - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/src"
       - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src"
       - "$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src/**"
@@ -72,6 +72,8 @@ targets:
           - Assets.xcassets
           - Resources
           - option_tooltips.json
+          - OrcaCore/libvgcode/**
+      - path: ../src/libvgcode
       - path: orcafresh/Assets.xcassets
         buildPhase: resources
       - path: orcafresh/Resources
@@ -95,6 +97,17 @@ targets:
     preBuildScripts:
       - name: Build official Orca C++ core
         script: /bin/bash "$SRCROOT/OrcaCoreBuild/build-ios-core.sh"
+        basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Bundle official Orca profiles
+        script: |
+          set -euo pipefail
+          SOURCE_PROFILES="$SRCROOT/../resources/profiles"
+          DEST_PROFILES="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Resources/Profiles"
+          if [ ! -d "$SOURCE_PROFILES" ]; then echo "[OrcaProfiles] Official profile source folder is missing: $SOURCE_PROFILES" >&2; exit 1; fi
+          mkdir -p "$DEST_PROFILES"
+          cp -R "$SOURCE_PROFILES/." "$DEST_PROFILES/"
+          echo "[OrcaProfiles] Bundled official profiles from the repository root."
         basedOnDependencyAnalysis: false
     settings:
       base:

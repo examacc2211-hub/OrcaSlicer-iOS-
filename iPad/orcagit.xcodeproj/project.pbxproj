@@ -245,7 +245,6 @@
 			isa = PBXGroup;
 			children = (
 				B6ED01457592913622B80825 /* include */,
-				CD923AF38ECF2B48BBE31EC3 /* src */,
 			);
 			path = glad;
 			sourceTree = "<group>";
@@ -274,9 +273,8 @@
 				91425B34D00CE2837755D5B1 /* include */,
 				7A927370C30FC2FBAA28CC54 /* src */,
 				0A0CB44548009A4D7CB6F0AA /* CMakeLists.txt */,
-				EE93C9196D8052631D395D52 /* README.md */,
 			);
-			path = libvgcode;
+			path = ../../../src/libvgcode;
 			sourceTree = "<group>";
 		};
 		66B75FEBA28A41DB30BED071 /* Products */ = {
@@ -309,7 +307,6 @@
 				A8A1920FAB258C9046783E05 /* GCodeInputData.cpp */,
 				8AC0B4CCB2A2528439FAE18D /* Layers.cpp */,
 				4CF662109AC02B902D120AC7 /* Layers.hpp */,
-				CD5F16D53414305FC55CB985 /* OpenGLUtils.cpp */,
 				DB511C71AF6CF13FCDB2E5E6 /* OpenGLUtils.hpp */,
 				F01C584B7AF1229F9E43184E /* OptionTemplate.cpp */,
 				94E2F7E8AF0EC36FFBBBC988 /* OptionTemplate.hpp */,
@@ -362,6 +359,7 @@
 			isa = PBXGroup;
 			children = (
 				4106FA9C7B6A50AD221C9319 /* libvgcode */,
+				E5A2B3C4D5E6F708192A3B4C /* iOS libvgcode overrides */,
 				87C380974B436F1F0A5D2512 /* GCodeProcessorSession.cpp */,
 				CF9DBCBDBF1B4A4DC9FCDCEF /* GCodeProcessorSession.hpp */,
 				87B1E09D9E78252152BFE9D2 /* LibVGCodeGCodeAdapter.cpp */,
@@ -377,7 +375,6 @@
 		CD923AF38ECF2B48BBE31EC3 /* src */ = {
 			isa = PBXGroup;
 			children = (
-				B625B58E1EC2D3BE1472C433 /* gles2.c */,
 			);
 			path = src;
 			sourceTree = "<group>";
@@ -432,6 +429,15 @@
 			path = orcafresh;
 			sourceTree = "<group>";
 		};
+		E5A2B3C4D5E6F708192A3B4C /* iOS libvgcode overrides */ = {
+			isa = PBXGroup;
+			children = (
+				B625B58E1EC2D3BE1472C433 /* gles2.c */,
+				CD5F16D53414305FC55CB985 /* OpenGLUtils.cpp */,
+			);
+			path = ios-libvgcode;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -443,6 +449,7 @@
 				D952110E70DE54E7F1B29FE2 /* Sources */,
 				08CE5CBF0095776F333A809C /* Resources */,
 				246E445BFBAADFBFC81006C7 /* Frameworks */,
+				F1A2B3C4D5E6F708192A3B4C /* Bundle official Orca profiles */,
 			);
 			buildRules = (
 			);
@@ -495,7 +502,6 @@
 			files = (
 				601FE1D96ED16DA6493F64EC /* Assets.xcassets in Resources */,
 				27921E3D15919AB7C8D15C7F /* CMakeLists.txt in Resources */,
-				CDA20903EEBCC1CD3A52317A /* README.md in Resources */,
 				A7F4840C11DB158FE19756ED /* Resources in Resources */,
 				946DC6F5CF432BA84E119E02 /* option_tooltips.json in Resources */,
 			);
@@ -522,6 +528,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/bash \"$SRCROOT/OrcaCoreBuild/build-ios-core.sh\"";
+		};
+		F1A2B3C4D5E6F708192A3B4C /* Bundle official Orca profiles */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputFileListPaths = ();
+			inputPaths = ();
+			name = "Bundle official Orca profiles";
+			outputFileListPaths = ();
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\\nSOURCE_PROFILES=\\\"$SRCROOT/../resources/profiles\\\"\\nDEST_PROFILES=\\\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Resources/Profiles\\\"\\nif [ ! -d \\\"$SOURCE_PROFILES\\\" ]; then echo \\\"[OrcaProfiles] Official profile source folder is missing: $SOURCE_PROFILES\\\" >&2; exit 1; fi\\nmkdir -p \\\"$DEST_PROFILES\\\"\\ncp -R \\\"$SOURCE_PROFILES/.\\\" \\\"$DEST_PROFILES/\\\"\\necho \\\"[OrcaProfiles] Bundled official profiles from the repository root.\\\"";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -735,9 +755,9 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/orcafresh/OrcaCore/libvgcode/include",
-					"$(SRCROOT)/orcafresh/OrcaCore/libvgcode/src",
-					"$(SRCROOT)/orcafresh/OrcaCore/libvgcode/glad/include",
+					"$(SRCROOT)/../src/libvgcode/include",
+					"$(SRCROOT)/../src/libvgcode/src",
+					"$(SRCROOT)/../src/libvgcode/glad/include",
 					"$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/src",
 					"$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src",
 					"$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src/**",
@@ -829,9 +849,9 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(SRCROOT)/orcafresh/OrcaCore/libvgcode/include",
-					"$(SRCROOT)/orcafresh/OrcaCore/libvgcode/src",
-					"$(SRCROOT)/orcafresh/OrcaCore/libvgcode/glad/include",
+					"$(SRCROOT)/../src/libvgcode/include",
+					"$(SRCROOT)/../src/libvgcode/src",
+					"$(SRCROOT)/../src/libvgcode/glad/include",
 					"$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/src",
 					"$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src",
 					"$(PROJECT_TEMP_DIR)/OrcaCore/$(PLATFORM_NAME)/source/deps_src/**",
